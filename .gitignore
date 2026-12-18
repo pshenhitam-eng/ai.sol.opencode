@@ -1,10 +1,20 @@
-# Hasil build
+# SPDX-License-Identifier: Tom05ivier-commits-1.0
+# Copyright (c) 2026 Tomi vier
+
+# Agent runtime TypeScript
+node_modules/
+dist/
+data/
+coverage/
+.env
+.env.*
+!.env.example
+
+# dexplorer (Java/Kotlin)
 build/
 *.jar
-
-# Keluaran ekstraksi APK
 *_extracted/
 
-# Berkas sementara
+# Umum
 *.log
 .DS_Store

@@ -1,10 +1,17 @@
-# dexplorer
+<!-- SPDX-License-Identifier: Tom05ivier-commits-1.0 -->
+<!-- Copyright (c) 2026 Tomi vier -->
+
+# ai.sol.opencode
+
+Repo ini berisi dua komponen: CLI **dexplorer** untuk memeriksa APK/DEX (Java/Kotlin), dan **agent runtime** TypeScript dengan antrean SQLite serta HTTP API.
+
+## dexplorer
 
 CLI penjelajah APK/DEX minimal tanpa dependensi eksternal. Dibuat untuk
 OpenCode (`ai.sol.opencode`) dengan campuran **Java** (pembaca biner) dan
 **Kotlin** (parser DEX/AXML dan antarmuka CLI).
 
-## Fitur
+### Fitur
 
 - Membaca APK multi-dex (`classes.dex`, `classes2.dex`, ...) dan berkas DEX tunggal.
 - Ringkasan header DEX: jumlah string, tipe, proto, field, metode, kelas.
@@ -18,7 +25,7 @@ OpenCode (`ai.sol.opencode`) dengan campuran **Java** (pembaca biner) dan
   (proteksi path traversal).
 - Keluaran `--json` untuk semua perintah daftar/ringkasan utama.
 
-## Struktur
+### Struktur
 
 ```
 dexplorer/
@@ -37,7 +44,7 @@ dexplorer/
 └── build/dexplorer.jar      # hasil build
 ```
 
-## Build
+### Build
 
 ```sh
 cd /root/dexplorer
@@ -47,7 +54,7 @@ cd /root/dexplorer
 Persyaratan: JDK (`javac`, `jar`, `java`) dan Kotlin compiler.
 `kotlinc` dicari di `$KOTLIN_HOME/bin/kotlinc` (default `~/.local/kotlin`).
 
-## Pemakaian
+### Pemakaian
 
 ```sh
 ~/dexplorer/dexplorer help
@@ -65,13 +72,13 @@ Persyaratan: JDK (`javac`, `jar`, `java`) dan Kotlin compiler.
 Opsi umum: `--json`, `--limit <n>` (`0` = semua), `-q/--query`,
 `-c/--class`, `-o/--out`, `--regex`, `--dupes`.
 
-## Integrasi OpenCode
+### Integrasi OpenCode
 
 Skill tersedia di
 `~/.config/opencode/skills/dexplorer/SKILL.md` sehingga agen OpenCode dapat
 menggunakan CLI ini saat diminta memeriksa APK/DEX.
 
-## Catatan teknis
+### Catatan teknis
 
 - Format `class_data_item` menyimpan `*_idx_diff` terpisah untuk tiap daftar
   (static/instance field, direct/virtual method); indeks direset per daftar.
@@ -83,3 +90,30 @@ menggunakan CLI ini saat diminta memeriksa APK/DEX.
   (relatif terhadap awal `ResXMLTree_attrExt`).
 - Tidak memakai Gradle; `build.sh` menjalankan `javac` lalu `kotlinc`
   (`-include-runtime`) dan menambahkan kelas Java ke jar.
+
+## Agent runtime (TypeScript)
+
+`ai-sol-opencode-god` — antrean SQLite, agent loop dengan tool guardrail, worker pool, scheduler, audit hash chain, dan HTTP API. Modul EVM (ethers/solc) tersedia lewat tool registry.
+
+### Jalankan
+
+Butuh Node.js >= 20.
+
+```bash
+npm ci
+cp .env.example .env      # isi LLM_URL, LLM_KEY, LLM_MODEL
+npm run dev               # atau: npm run build && npm start
+npm test
+```
+
+Layanan memakai `AGENTY_PORT` (bukan `PORT`). Endpoint: `/health`, `/ready`, `/metrics`, `/tasks`, `/agent/run`, `/memory`, `/audit`, `/events`.
+
+### Catatan
+
+- `better-sqlite3` adalah modul native. Jika Node di-upgrade dan startup gagal dengan `NODE_MODULE_VERSION` mismatch, jalankan `npm rebuild better-sqlite3`.
+- Fallback LLM (`LLM_FALLBACK_URL`) hanya dipakai untuk kegagalan transient (retry habis, timeout, jaringan). Error auth/konfigurasi dan abort tidak memicu fallback.
+- CI menjalankan build + tes pada Node 20, 22, dan 24 (`ci.yml`); `build.yml` membangun dexplorer.
+
+## Lisensi
+
+SPDX-License-Identifier: Tom05ivier-commits-1.0 — Copyright (c) 2026 Tomi vier.
