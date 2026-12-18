@@ -1,0 +1,10 @@
+# Hasil build
+build/
+*.jar
+
+# Keluaran ekstraksi APK
+*_extracted/
+
+# Berkas sementara
+*.log
+.DS_Store

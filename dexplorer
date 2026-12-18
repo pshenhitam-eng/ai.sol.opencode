@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Pembungkus CLI dexplorer (aman dipanggil lewat symlink).
+SOURCE="${BASH_SOURCE[0]}"
+while [[ -L "$SOURCE" ]]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+
+if [[ ! -f "$DIR/build/dexplorer.jar" ]]; then
+  echo "dexplorer: belum dibangun. Jalankan $DIR/build.sh" >&2
+  exit 1
+fi
+exec java -jar "$DIR/build/dexplorer.jar" "$@"
