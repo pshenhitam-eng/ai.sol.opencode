@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Tom05ivier-commits-1.0
+# Copyright (c) 2026 Tomi vier
+
+node_modules/
+dist/
+data/
+coverage/
+*.log
+.env
+.env.*
+!.env.example

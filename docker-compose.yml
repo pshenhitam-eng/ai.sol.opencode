@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Tom05ivier-commits-1.0
+# Copyright (c) 2026 Tomi vier
+name: ai-sol-opencode
+
+services:
+  agent:
+    build: .
+    image: ai-sol-opencode:1.0.0
+    restart: unless-stopped
+    # Note: bare PORT is intentionally not used; AGENTY_PORT only.
+    ports:
+      - "127.0.0.1:${AGENTY_PORT:-8791}:8791"
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      AGENTY_HOST: 0.0.0.0
+      AGENTY_PORT: 8791
+      AGENTY_API_TOKEN: ${AGENTY_API_TOKEN:-}
+      AI_SOL_DATA_DIR: /app/data
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:8772/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-your-model-id}
+      AGENT_WORKER_CONCURRENCY: ${AGENT_WORKER_CONCURRENCY:-4}
+      EVM_RPC_URL: ${EVM_RPC_URL:-}
+      EVM_ALLOW_WRITE: ${EVM_ALLOW_WRITE:-0}
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - agent-data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8791/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  agent-data:
